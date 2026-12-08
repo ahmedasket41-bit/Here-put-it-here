@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#07080c">
+  <title>AHMED-6: CITY OF SHADOWS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="menu">
+
+  <canvas id="game-canvas"></canvas>
+  <div id="look-area"></div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <div id="menu-screen" class="screen">
+    <div class="menu-inner">
+      <div class="title-block">
+        <div class="title-dragon">𓆩🐉𓆪</div>
+        <h1 class="game-title">AHMED<span class="red">-6</span></h1>
+        <h2 class="game-subtitle">CITY OF SHADOWS</h2>
+        <p class="game-tagline">مدينة الظلال — عالم مفتوح للجوال</p>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-start" class="btn btn-primary">لعبة جديدة</button>
+        <button id="btn-continue" class="btn btn-primary hidden">متابعة</button>
+        <button id="btn-settings-menu" class="btn">الإعدادات</button>
+        <button id="btn-controls-menu" class="btn">طريقة التحكم</button>
+        <button id="btn-credits" class="btn">فريق العمل</button>
+      </div>
+      <div class="menu-footer">AHMED-6 PROJECT • إصدار 1.0</div>
+    </div>
+  </div>
+
+  <!-- ============ LOADING ============ -->
+  <div id="loading-screen" class="screen hidden">
+    <div class="loading-inner">
+      <h1 class="game-title small">AHMED<span class="red">-6</span></h1>
+      <div class="loading-bar-track"><div id="loading-bar" class="loading-bar"></div></div>
+      <div id="loading-label" class="loading-label">جارٍ التحميل…</div>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud">
+    <div id="hud-top-right">
+      <div id="hud-mission" class="panel">
+        <div id="hud-mission-title">المهمة</div>
+        <div id="hud-mission-text"></div>
+        <div class="mission-meta">
+          <span id="hud-mission-dist"></span>
+          <span id="hud-mission-timer"></span>
+        </div>
+      </div>
+      <div id="hud-stats" class="panel">
+        <div class="stat-row"><span class="stat-label">الصحة</span>
+          <div class="bar-track"><div id="hud-health-fill" class="bar-fill"></div></div>
+        </div>
+        <div class="stat-row"><span class="stat-label">المال</span><span id="hud-money">$0</span></div>
+        <div class="stat-row"><span class="stat-label">المنطقة</span><span id="hud-district"></span></div>
+      </div>
+    </div>
+
+    <div id="hud-top-left">
+      <button id="btn-map" class="icon-btn" data-btn="map" aria-label="الخريطة">🗺</button>
+      <button id="btn-pause" class="icon-btn" data-btn="pause" aria-label="إيقاف مؤقت">⏸</button>
+    </div>
+
+    <canvas id="minimap" width="300" height="300"></canvas>
+
+    <div id="hud-speed"><span id="hud-speed-value">0</span><span class="speed-unit">كم/س</span></div>
+    <div id="interact-prompt"></div>
+    <div id="notifications"></div>
+  </div>
+
+  <!-- ============ TOUCH CONTROLS ============ -->
+  <div id="touch-controls">
+    <div id="joystick-zone" class="foot-only drive-only">
+      <div id="joystick-base"><div id="joystick-knob"></div></div>
+    </div>
+    <div class="btn-cluster foot-cluster">
+      <button class="action-btn" data-btn="jump" aria-label="قفز">⤒</button>
+      <button class="action-btn" data-btn="sprint" aria-label="جري">⚡</button>
+    </div>
+    <div class="btn-cluster drive-cluster">
+      <button class="action-btn" data-btn="handbrake" aria-label="فرامل يد">✋</button>
+      <button class="action-btn" data-btn="brake" aria-label="فرامل">🛑</button>
+    </div>
+    <button id="btn-interact" class="action-btn wide foot-only" data-btn="interact" aria-label="تفاعل">E</button>
+    <button id="btn-vehicle" class="action-btn wide" data-btn="vehicle" aria-label="دخول/خروج السيارة">🚗</button>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause-screen" class="screen">
+    <div class="modal">
+      <h2>إيقاف مؤقت</h2>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="btn btn-primary">متابعة اللعب</button>
+        <button id="btn-save" class="btn">حفظ التقدم</button>
+        <button id="btn-pause-map" class="btn">الخريطة</button>
+        <button id="btn-pause-settings" class="btn">الإعدادات</button>
+        <button id="btn-pause-controls" class="btn">طريقة التحكم</button>
+        <button id="btn-quit" class="btn btn-danger">القائمة الرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAP SCREEN ============ -->
+  <div id="map-screen" class="screen">
+    <div class="modal wide-modal">
+      <h2>خريطة المدينة <span class="hint">— المس للتحديد كوجهة</span></h2>
+      <canvas id="map-canvas"></canvas>
+      <button id="btn-close-map" class="btn btn-primary">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div id="settings-screen" class="screen">
+    <div class="modal">
+      <h2>الإعدادات</h2>
+      <div class="setting-row">
+        <label for="settings-quality">جودة الرسوم</label>
+        <div class="setting-control">
+          <input type="range" id="settings-quality" min="0" max="3" step="1" value="1">
+          <span id="settings-quality-label">متوسط</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label for="settings-cam">حساسية الكاميرا</label>
+        <div class="setting-control">
+          <input type="range" id="settings-cam" min="0.3" max="2.5" step="0.1" value="1">
+          <span id="settings-cam-label">1.0</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label for="settings-joy">حساسية العصا</label>
+        <div class="setting-control">
+          <input type="range" id="settings-joy" min="0.3" max="2.5" step="0.1" value="1">
+          <span id="settings-joy-label">1.0</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label for="settings-music">مستوى الموسيقى</label>
+        <div class="setting-control">
+          <input type="range" id="settings-music" min="0" max="1" step="0.05" value="0.6">
+          <span id="settings-music-label">60%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label for="settings-sfx">مستوى المؤثرات</label>
+        <div class="setting-control">
+          <input type="range" id="settings-sfx" min="0" max="1" step="0.05" value="0.8">
+          <span id="settings-sfx-label">80%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label for="settings-controls">إظهار أزرار التحكم</label>
+        <input type="checkbox" id="settings-controls" checked>
+      </div>
+      <div class="setting-row">
+        <label for="settings-minimap">إظهار الخريطة المصغرة</label>
+        <input type="checkbox" id="settings-minimap" checked>
+      </div>
+      <div class="menu-buttons row">
+        <button id="btn-fullscreen" class="btn">ملء الشاشة</button>
+        <button id="btn-reset-settings" class="btn">إعادة الإعدادات</button>
+        <button id="btn-reset-save" class="btn btn-danger">حذف التقدم</button>
+      </div>
+      <button id="settings-close" class="btn btn-primary">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ============ CONTROLS HELP ============ -->
+  <div id="controls-screen" class="screen">
+    <div class="modal">
+      <h2>طريقة التحكم</h2>
+      <ul class="help-list">
+        <li><b>العصا اليسرى</b> — الحركة سيرًا، وفي السيارة: أعلى/أسفل تسارع وفرامل، يمين/يسار توجيه.</li>
+        <li><b>سحب على الشاشة</b> — تدوير الكاميرا.</li>
+        <li><b>⤒</b> — قفز. <b>⚡</b> — جري (اضغط باستمرار).</li>
+        <li><b>E</b> — تفاعل / بدء مهمة.</li>
+        <li><b>🚗</b> — دخول أو خروج من السيارة (توقف أولًا للنزول).</li>
+        <li><b>✋</b> — فرامل يد. <b>🛑</b> — فرامل إضافية أثناء القيادة.</li>
+        <li><b>🗺</b> — الخريطة (المس لتحديد وجهة). <b>⏸</b> — إيقاف مؤقت.</li>
+        <li>على الحاسوب: WASD حركة، ماوس كاميرا، Space قفز، Shift جري، E تفاعل، F سيارة، M خريطة، Esc إيقاف.</li>
+      </ul>
+      <button id="controls-close" class="btn btn-primary" data-close="controls-screen">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ============ CREDITS ============ -->
+  <div id="credits-screen" class="screen">
+    <div class="modal">
+      <h2>فريق العمل</h2>
+      <p class="credits-text">
+        <b>AHMED-6: CITY OF SHADOWS</b><br>
+        مشروع عالم مفتوح ثلاثي الأبعاد يعمل في متصفح الهاتف.<br><br>
+        المحرك: Three.js (WebGL)<br>
+        جميع النماذج والأنسجة والأصوات مولّدة برمجيًا داخل اللعبة — لا توجد أصول خارجية.<br>
+        الهوية البصرية: أسود/أحمر فاخر، مدينة ساحلية ليلية.
+      </p>
+      <button id="credits-close" class="btn btn-primary" data-close="credits-screen">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ============ ERROR ============ -->
+  <div id="error-screen" class="screen">
+    <div class="modal">
+      <h2 class="red-text">حدث خطأ</h2>
+      <p id="error-message" class="error-text"></p>
+      <button id="btn-error-reload" class="btn btn-primary">إعادة المحاولة</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
